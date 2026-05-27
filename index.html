@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Postcard — Send a little love</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F0EB;
+    --card: #FDFAF6;
+    --text: #1A1A1A;
+    --muted: #6B6B6B;
+    --accent: #C4A882;
+    --accent-dark: #A08860;
+    --border: rgba(196,168,130,0.25);
+    --shadow: 0 8px 32px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --postcard-w: 600px;
+    --postcard-h: 400px;
+    --stamp-size: 80px;
+    --line-color: #D4C4B0;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 80px;
+    gap: 32px;
+  }
+
+  /* ——————————————————— BRAND HEADER ——————————————————— */
+  .brand {
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+  .brand h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .brand p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  /* ——————————————————— BUILDER ——————————————————— */
+  #builderMode {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .builder-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    border: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 14px;
+  }
+
+  /* Image picker */
+  .image-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .img-thumb {
+    aspect-ratio: 3/2;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .img-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+  .img-thumb:hover { transform: scale(1.03); }
+  .img-thumb.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .img-thumb.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  /* Greeting pills */
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent-dark); }
+  .pill.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-weight: 500;
+  }
+
+  /* Font picker */
+  .font-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .font-pill {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .font-pill:hover { border-color: var(--accent); }
+  .font-pill.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .font-pill.fp { font-family: 'Playfair Display', serif; }
+  .font-pill.fd { font-family: 'Dancing Script', cursive; font-size: 1.15rem; }
+  .font-pill.fs { font-family: 'DM Serif Display', serif; }
+
+  /* Message textarea */
+  .lined-textarea {
+    width: 100%;
+    min-height: 120px;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: #F7F2ED;
+    resize: vertical;
+    outline: none;
+    line-height: 2;
+    background-image: repeating-linear-gradient(
+      transparent, transparent 31px, var(--line-color) 31px, var(--line-color) 32px
+    );
+    background-attachment: local;
+    transition: box-shadow 0.2s;
+  }
+  .lined-textarea:focus {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .from-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .from-label {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .from-input {
+    flex: 1;
+    border: none;
+    border-bottom: 1.5px solid var(--line-color);
+    background: transparent;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    color: var(--text);
+    padding: 4px 0;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .from-input:focus { border-color: var(--accent); }
+  .from-input::placeholder { color: #C0B0A0; }
+
+  /* Generate button */
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(196,168,130,0.4);
+    margin-top: 4px;
+  }
+  .generate-btn:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(196,168,130,0.5);
+  }
+  .generate-btn:active { transform: translateY(0); }
+
+  /* ——————————————————— POSTCARD SCENE ——————————————————— */
+  #postcardScene {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: sceneIn 0.5s ease both;
+  }
+  #postcardScene.visible { display: flex; }
+
+  .flip-hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    transition: opacity 0.4s;
+  }
+  .flip-hint.hidden { opacity: 0; pointer-events: none; }
+
+  .postcard-scene {
+    perspective: 1400px;
+    width: var(--postcard-w);
+    max-width: calc(100vw - 32px);
+    cursor: pointer;
+    filter: drop-shadow(0 12px 40px rgba(0,0,0,0.15));
+    transition: filter 0.3s;
+  }
+  .postcard-scene:hover { filter: drop-shadow(0 16px 48px rgba(0,0,0,0.2)); }
+
+  .postcard {
+    width: 100%;
+    aspect-ratio: 6/4;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+    border-radius: 12px;
+  }
+  .postcard.flipped { transform: rotateY(180deg); }
+
+  .postcard-front,
+  .postcard-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* FRONT */
+  .postcard-front {
+    background-size: cover;
+    background-position: center;
+    background-color: #C4A882;
+  }
+  .front-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 45%, rgba(0,0,0,0.6) 100%);
+  }
+  .front-text {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    padding: 20px 24px;
+    color: white;
+    text-align: center;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    line-height: 1.2;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+  .front-text.font-playfair { font-family: 'Playfair Display', serif; font-style: italic; }
+  .front-text.font-dancing { font-family: 'Dancing Script', cursive; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+  .front-text.font-dmserif { font-family: 'DM Serif Display', serif; }
+
+  /* BACK */
+  .postcard-back {
+    transform: rotateY(180deg);
+    background: #FFFEF9;
+    display: flex;
+  }
+
+  /* Left floral panel */
+  .back-left {
+    width: 42%;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #FFF8F0 0%, #F5EDE0 100%);
+    border-right: 1px solid var(--line-color);
+  }
+  .back-left svg { width: 100%; height: auto; max-height: 340px; }
+
+  /* Right writing panel */
+  .back-right {
+    flex: 1;
+    padding: 14px 16px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Stamp area */
+  .stamp-area {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+  }
+  .stamp-frame {
+    width: var(--stamp-size);
+    height: var(--stamp-size);
+    border: 2px solid #C8B89A;
+    border-radius: 4px;
+    padding: 4px;
+    position: relative;
+    background: white;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+  }
+  .stamp-frame svg { width: 100%; height: 100%; }
+  .stamp-cancel {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .stamp-cancel line {
+    stroke: rgba(180,40,40,0.5);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+  }
+
+  /* Address / writing lines */
+  .writing-area { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .writing-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .writing-line {
+    border-bottom: 1px solid var(--line-color);
+    height: 28px;
+    position: relative;
+  }
+  .msg-text {
+    position: absolute;
+    top: 0; left: 2px; right: 2px;
+    height: 100%;
+    font-family: 'Dancing Script', cursive;
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 28px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .from-display {
+    margin-top: 6px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: right;
+    padding-right: 4px;
+  }
+
+  /* ——————————————————— SHARE PANEL ——————————————————— */
+  #sharePanel {
+    display: none;
+    width: 100%;
+    max-width: var(--postcard-w);
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 20px;
+    animation: fadeUp 0.4s ease both;
+  }
+  #sharePanel.visible { display: block; }
+
+  .share-url-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .share-url-input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: #F7F2ED;
+    outline: none;
+    font-family: monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .copy-btn {
+    padding: 10px 18px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { background: var(--accent-dark); }
+
+  .share-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .text-btn {
+    flex: 1;
+    padding: 10px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .text-btn:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+  /* ——————————————————— ERROR MODE ——————————————————— */
+  #errorMode {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    animation: fadeUp 0.4s ease both;
+  }
+  #errorMode.visible { display: block; }
+  #errorMode h2 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; margin-bottom: 8px; }
+  #errorMode p { color: var(--muted); margin-bottom: 24px; }
+
+  /* ——————————————————— FOOTER ——————————————————— */
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-align: center;
+    opacity: 0.7;
+  }
+  footer a { color: var(--accent-dark); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ——————————————————— TOAST ——————————————————— */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ——————————————————— ANIMATIONS ——————————————————— */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sceneIn {
+    from { opacity: 0; transform: scale(0.94) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .builder-card:nth-child(1) { animation: fadeUp 0.45s 0.05s ease both; }
+  .builder-card:nth-child(2) { animation: fadeUp 0.45s 0.12s ease both; }
+  .builder-card:nth-child(3) { animation: fadeUp 0.45s 0.19s ease both; }
+  .builder-card:nth-child(4) { animation: fadeUp 0.45s 0.26s ease both; }
+
+  /* ——————————————————— RESPONSIVE ——————————————————— */
+  @media (max-width: 640px) {
+    body { padding: 24px 12px 60px; }
+    .image-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .pill { font-size: 0.8rem; padding: 7px 11px; }
+    .postcard-scene { max-width: calc(100vw - 24px); }
+    .from-display { font-size: 0.8rem; }
+    .msg-text { font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="brand">
+  <h1>Send a Postcard</h1>
+  <p>Pick an image, write your message, share the link.</p>
+</div>
+
+<!-- BUILDER -->
+<div id="builderMode">
+
+  <div class="builder-card">
+    <div class="section-label">Choose your image</div>
+    <div class="image-grid" id="imageGrid"></div>
+  </div>
+
+  <div class="builder-card">
+    <div class="section-label">Your greeting</div>
+    <div class="pill-row" id="greetingPills"></div>
+    <div class="font-row" id="fontPills">
+      <button class="font-pill fp selected" data-font="0">Playfair</button>
+      <button class="font-pill fd" data-font="1">Dancing</button>
+      <button class="font-pill fs" data-font="2">Serif</button>
+    </div>
+  </div>
+
+  <div class="builder-card">
+    <div class="section-label">Write your message</div>
+    <textarea class="lined-textarea" id="msgInput" rows="5" placeholder="Write your message here..."></textarea>
+    <div class="from-row">
+      <span class="from-label">From:</span>
+      <input class="from-input" type="text" id="fromInput" placeholder="your name">
+    </div>
+  </div>
+
+  <button class="generate-btn" id="generateBtn">Preview & Share ✦</button>
+
+</div>
+
+<!-- POSTCARD -->
+<div id="postcardScene">
+  <div class="postcard-scene" id="postcardWrap">
+    <div class="postcard" id="postcard">
+
+      <div class="postcard-front" id="postcardFront">
+        <div class="front-overlay"></div>
+        <div class="front-text" id="frontText"></div>
+      </div>
+
+      <div class="postcard-back" id="postcardBack">
+        <!-- Left: floral decoration -->
+        <div class="back-left">
+          <svg viewBox="0 0 160 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Main stem -->
+            <path d="M80 210 Q78 160 82 120 Q85 90 80 60" stroke="#8B7355" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Left branch -->
+            <path d="M80 140 Q55 125 42 110" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <!-- Right branch -->
+            <path d="M81 130 Q105 118 116 105" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <!-- Small left branch -->
+            <path d="M80 165 Q62 155 54 148" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <!-- Small right branch -->
+            <path d="M80 155 Q98 147 104 140" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <!-- Top flower -->
+            <circle cx="80" cy="58" r="10" fill="#C4A882" opacity="0.9"/>
+            <circle cx="80" cy="58" r="5" fill="#A08860"/>
+            <ellipse cx="68" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(-30 68 52)"/>
+            <ellipse cx="92" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(30 92 52)"/>
+            <ellipse cx="68" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(30 68 64)"/>
+            <ellipse cx="92" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(-30 92 64)"/>
+            <!-- Left branch flower -->
+            <circle cx="42" cy="110" r="7" fill="#D4B896" opacity="0.85"/>
+            <circle cx="42" cy="110" r="3.5" fill="#A08860"/>
+            <ellipse cx="34" cy="106" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 34 106)"/>
+            <ellipse cx="50" cy="106" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 50 106)"/>
+            <ellipse cx="34" cy="114" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 34 114)"/>
+            <ellipse cx="50" cy="114" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 50 114)"/>
+            <!-- Right branch flower -->
+            <circle cx="116" cy="105" r="7" fill="#C4A882" opacity="0.85"/>
+            <circle cx="116" cy="105" r="3.5" fill="#8B7355"/>
+            <ellipse cx="108" cy="101" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 108 101)"/>
+            <ellipse cx="124" cy="101" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 124 101)"/>
+            <ellipse cx="108" cy="109" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 108 109)"/>
+            <ellipse cx="124" cy="109" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 124 109)"/>
+            <!-- Small bud left -->
+            <ellipse cx="54" cy="148" rx="4" ry="6" fill="#C4A882" opacity="0.7"/>
+            <ellipse cx="54" cy="148" rx="2" ry="3" fill="#8B7355"/>
+            <!-- Small bud right -->
+            <ellipse cx="104" cy="140" rx="4" ry="6" fill="#D4B896" opacity="0.7"/>
+            <ellipse cx="104" cy="140" rx="2" ry="3" fill="#8B7355"/>
+            <!-- Leaves along main stem -->
+            <ellipse cx="76" cy="88" rx="5" ry="10" fill="#A89070" opacity="0.5" transform="rotate(-20 76 88)"/>
+            <ellipse cx="85" cy="100" rx="5" ry="10" fill="#8B7355" opacity="0.4" transform="rotate(20 85 100)"/>
+            <ellipse cx="75" cy="115" rx="4" ry="8" fill="#A89070" opacity="0.45" transform="rotate(-15 75 115)"/>
+            <ellipse cx="84" cy="178" rx="4" ry="8" fill="#8B7355" opacity="0.35" transform="rotate(15 84 178)"/>
+            <!-- Bottom decorative dots -->
+            <circle cx="60" cy="200" r="2.5" fill="#C4A882" opacity="0.4"/>
+            <circle cx="80" cy="205" r="2" fill="#A08860" opacity="0.35"/>
+            <circle cx="100" cy="200" r="2.5" fill="#C4A882" opacity="0.4"/>
+          </svg>
+        </div>
+
+        <!-- Right: stamp + lines + from -->
+        <div class="back-right">
+          <div class="stamp-area">
+            <div class="stamp-frame" id="stampFrame">
+              <!-- Stamp SVG filled by JS -->
+              <svg class="stamp-cancel" viewBox="0 0 80 80">
+                <line x1="0" y1="20" x2="80" y2="35"/>
+                <line x1="0" y1="32" x2="80" y2="47"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="writing-area">
+            <div class="writing-lines" id="writingLines">
+              <div class="writing-line"><span class="msg-text" id="msgLine0"></span></div>
+              <div class="writing-line"><span class="msg-text" id="msgLine1"></span></div>
+              <div class="writing-line"><span class="msg-text" id="msgLine2"></span></div>
+              <div class="writing-line"><span class="msg-text" id="msgLine3"></span></div>
+              <div class="writing-line"><span class="msg-text" id="msgLine4"></span></div>
+            </div>
+            <div class="from-display" id="fromDisplay"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- .postcard -->
+  </div><!-- .postcard-scene -->
+
+  <div class="flip-hint" id="flipHint">Tap to flip ↻</div>
+</div><!-- #postcardScene -->
+
+<!-- SHARE PANEL -->
+<div id="sharePanel">
+  <div class="share-url-row">
+    <input class="share-url-input" type="text" id="shareUrl" readonly>
+    <button class="copy-btn" id="copyBtn">Copy link</button>
+  </div>
+  <div class="share-actions">
+    <button class="text-btn" id="editBtn">✎ Edit</button>
+    <button class="text-btn" id="newBtn">✦ Make another</button>
+  </div>
+</div>
+
+<!-- ERROR -->
+<div id="errorMode">
+  <h2>Oops, broken link</h2>
+  <p>This postcard link seems corrupted. Start fresh?</p>
+  <button class="generate-btn" style="max-width:240px;margin:0 auto;display:block" onclick="window.location.href=window.location.pathname">Create a postcard</button>
+</div>
+
+<footer id="footer">
+  Made with ✦ &nbsp;·&nbsp; <a href="https://ayushiux.github.io/tapcard/" target="_blank">tapcard</a>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+// ——————————————————————————————————————————————
+// DATA
+// ——————————————————————————————————————————————
+const IMAGES = [
+  { url: 'https://images.unsplash.com/photo-1490750967868-88df5691cc88?w=800', label: 'Tulips' },
+  { url: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=800', label: 'Sunflowers' },
+  { url: 'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=800', label: 'Pink blooms' },
+  { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800', label: 'Forest' },
+  { url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', label: 'Mountains' },
+  { url: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800', label: 'Lake' },
+  { url: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800', label: 'Coast' },
+  { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800', label: 'Snowy peaks' },
+];
+
+const GREETINGS = [
+  'Happy Birthday 🎂',
+  'Thank you ♡',
+  'Thinking of You',
+  'Congratulations!',
+  'Just Because',
+];
+
+const FONTS = ['font-playfair', 'font-dancing', 'font-dmserif'];
+const FONT_NAMES = ['Playfair', 'Dancing', 'Serif'];
+
+const STAMPS = [
+  // Stamp 0: Floral
+  `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="36" cy="36" r="33" stroke="#8B7355" stroke-width="1.5" fill="none"/>
+    <circle cx="36" cy="36" r="8" fill="#C4A882"/>
+    <circle cx="36" cy="36" r="4" fill="#8B7355"/>
+    <ellipse cx="24" cy="30" rx="5" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(-30 24 30)"/>
+    <ellipse cx="48" cy="30" rx="5" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(30 48 30)"/>
+    <ellipse cx="24" cy="42" rx="5" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(30 24 42)"/>
+    <ellipse cx="48" cy="42" rx="5" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(-30 48 42)"/>
+    <ellipse cx="36" cy="20" rx="5" ry="8" fill="#C4A882" opacity="0.6"/>
+    <ellipse cx="36" cy="52" rx="5" ry="8" fill="#C4A882" opacity="0.6"/>
+  </svg>`,
+  // Stamp 1: Geometric
+  `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="4" width="64" height="64" rx="3" stroke="#8B7355" stroke-width="1.5" fill="none"/>
+    <polygon points="36,10 44,28 64,28 49,40 55,58 36,47 17,58 23,40 8,28 28,28" fill="#C4A882" opacity="0.8"/>
+    <polygon points="36,18 41,30 55,30 44,38 48,52 36,44 24,52 28,38 17,30 31,30" fill="#FDFAF6"/>
+    <circle cx="36" cy="36" r="6" fill="#8B7355" opacity="0.5"/>
+  </svg>`,
+  // Stamp 2: Camera
+  `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="2" width="68" height="68" rx="4" stroke="#8B7355" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>
+    <rect x="12" y="22" width="48" height="30" rx="4" stroke="#8B7355" stroke-width="1.5" fill="none"/>
+    <circle cx="36" cy="37" r="10" stroke="#8B7355" stroke-width="1.5" fill="none"/>
+    <circle cx="36" cy="37" r="6" fill="#C4A882" opacity="0.6"/>
+    <rect x="24" y="16" width="12" height="8" rx="2" stroke="#8B7355" stroke-width="1.2" fill="none"/>
+    <circle cx="52" cy="27" r="3" fill="#C4A882" opacity="0.7"/>
+  </svg>`,
+];
+
+// ——————————————————————————————————————————————
+// ENCODE / DECODE (pako + base64url)
+// ——————————————————————————————————————————————
+function encodeCardData(obj) {
+  const json = JSON.stringify(obj);
+  const compressed = pako.deflateRaw(new TextEncoder().encode(json));
+  const b64 = btoa(String.fromCharCode(...compressed));
+  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeCardData(encoded) {
+  try {
+    let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const binary = atob(b64);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    const json = new TextDecoder().decode(pako.inflateRaw(bytes));
+    return JSON.parse(json);
+  } catch(e) {
+    return null;
+  }
+}
+
+function getMode() {
+  const params = new URLSearchParams(window.location.search);
+  const d = params.get('d');
+  if (!d) return { mode: 'create' };
+  const data = decodeCardData(d);
+  if (!data) return { mode: 'error' };
+  return { mode: 'view', data };
+}
+
+// ——————————————————————————————————————————————
+// TOAST
+// ——————————————————————————————————————————————
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ——————————————————————————————————————————————
+// RENDER
+// ——————————————————————————————————————————————
+function renderFront(data) {
+  const front = document.getElementById('postcardFront');
+  const img = IMAGES[data.img] || IMAGES[0];
+  front.style.backgroundImage = `url('${img.url}')`;
+
+  const txt = document.getElementById('frontText');
+  txt.textContent = data.txt || '';
+  txt.className = 'front-text ' + (FONTS[data.font] || FONTS[0]);
+}
+
+function renderBack(data) {
+  // Stamp
+  const stampIdx = data.stamp != null ? data.stamp : 0;
+  const frame = document.getElementById('stampFrame');
+  // Insert stamp SVG before the cancel overlay
+  const cancel = frame.querySelector('.stamp-cancel');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = STAMPS[stampIdx] || STAMPS[0];
+  const stampSvg = tmp.firstElementChild;
+  stampSvg.style.width = '100%';
+  stampSvg.style.height = '100%';
+  frame.insertBefore(stampSvg, cancel);
+
+  // Message lines
+  const lines = (data.msg || '').split('\n');
+  for (let i = 0; i < 5; i++) {
+    const el = document.getElementById('msgLine' + i);
+    if (el) el.textContent = lines[i] || '';
+  }
+
+  // From
+  const fromEl = document.getElementById('fromDisplay');
+  if (fromEl) fromEl.textContent = data.from ? '— ' + data.from : '';
+}
+
+// ——————————————————————————————————————————————
+// BUILDER SETUP
+// ——————————————————————————————————————————————
+let selectedImg = 0;
+let selectedGreeting = 0;
+let selectedFont = 0;
+let selectedStamp = 0;
+
+function buildImageGrid() {
+  const grid = document.getElementById('imageGrid');
+  IMAGES.forEach((img, i) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'img-thumb' + (i === 0 ? ' selected' : '');
+    thumb.innerHTML = `<img src="${img.url}&fit=crop&w=200&h=133" alt="${img.label}" loading="lazy">`;
+    thumb.addEventListener('click', () => {
+      document.querySelectorAll('.img-thumb').forEach(t => t.classList.remove('selected'));
+      thumb.classList.add('selected');
+      selectedImg = i;
+    });
+    grid.appendChild(thumb);
+  });
+}
+
+function buildGreetingPills() {
+  const row = document.getElementById('greetingPills');
+  GREETINGS.forEach((g, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (i === 0 ? ' selected' : '');
+    btn.textContent = g;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedGreeting = i;
+    });
+    row.appendChild(btn);
+  });
+}
+
+function buildFontPills() {
+  document.querySelectorAll('.font-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.font-pill').forEach(p => p.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedFont = parseInt(btn.dataset.font);
+    });
+  });
+}
+
+// ——————————————————————————————————————————————
+// GENERATE
+// ——————————————————————————————————————————————
+function generatePostcard() {
+  const msg = document.getElementById('msgInput').value.trim();
+  const from = document.getElementById('fromInput').value.trim();
+
+  if (!msg && !from) {
+    showToast('Add a message or your name first');
+    return;
+  }
+
+  const data = {
+    v: 1,
+    img: selectedImg,
+    txt: GREETINGS[selectedGreeting],
+    font: selectedFont,
+    stamp: selectedStamp,
+    msg: msg,
+    from: from,
+  };
+
+  const encoded = encodeCardData(data);
+  const url = window.location.pathname + '?d=' + encoded;
+  window.history.replaceState({}, '', url);
+
+  renderFront(data);
+  renderBack(data);
+
+  document.getElementById('shareUrl').value = window.location.href;
+
+  // Transition builder → postcard
+  const builder = document.getElementById('builderMode');
+  builder.style.transition = 'opacity 0.3s, transform 0.3s';
+  builder.style.opacity = '0';
+  builder.style.transform = 'scale(0.97) translateY(-8px)';
+  setTimeout(() => {
+    builder.style.display = 'none';
+    showPostcard();
+  }, 300);
+}
+
+function showPostcard() {
+  const scene = document.getElementById('postcardScene');
+  const share = document.getElementById('sharePanel');
+  scene.classList.add('visible');
+  share.classList.add('visible');
+
+  // Flip interaction
+  const postcard = document.getElementById('postcard');
+  const hint = document.getElementById('flipHint');
+  let hintHidden = false;
+  document.getElementById('postcardWrap').addEventListener('click', () => {
+    postcard.classList.toggle('flipped');
+    if (!hintHidden) {
+      hint.classList.add('hidden');
+      hintHidden = true;
+    }
+  });
+}
+
+// ——————————————————————————————————————————————
+// SHARE
+// ——————————————————————————————————————————————
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const url = document.getElementById('shareUrl').value;
+  navigator.clipboard.writeText(url).then(() => showToast('Link copied!'));
+});
+
+document.getElementById('editBtn').addEventListener('click', () => {
+  const params = new URLSearchParams(window.location.search);
+  const data = decodeCardData(params.get('d'));
+  if (data) populateForm(data);
+
+  document.getElementById('postcardScene').classList.remove('visible');
+  document.getElementById('sharePanel').classList.remove('visible');
+  window.history.replaceState({}, '', window.location.pathname);
+
+  const builder = document.getElementById('builderMode');
+  builder.style.display = '';
+  builder.style.opacity = '0';
+  builder.style.transform = 'scale(0.97)';
+  requestAnimationFrame(() => {
+    builder.style.transition = 'opacity 0.35s, transform 0.35s';
+    builder.style.opacity = '1';
+    builder.style.transform = '';
+  });
+});
+
+document.getElementById('newBtn').addEventListener('click', () => {
+  window.location.href = window.location.pathname;
+});
+
+function populateForm(data) {
+  // Image
+  selectedImg = data.img || 0;
+  document.querySelectorAll('.img-thumb').forEach((t, i) => {
+    t.classList.toggle('selected', i === selectedImg);
+  });
+  // Greeting
+  selectedGreeting = GREETINGS.indexOf(data.txt);
+  if (selectedGreeting < 0) selectedGreeting = 0;
+  document.querySelectorAll('.pill').forEach((p, i) => {
+    p.classList.toggle('selected', i === selectedGreeting);
+  });
+  // Font
+  selectedFont = data.font || 0;
+  document.querySelectorAll('.font-pill').forEach(p => {
+    p.classList.toggle('selected', parseInt(p.dataset.font) === selectedFont);
+  });
+  // Message + from
+  document.getElementById('msgInput').value = data.msg || '';
+  document.getElementById('fromInput').value = data.from || '';
+}
+
+// ——————————————————————————————————————————————
+// INIT
+// ——————————————————————————————————————————————
+function initApp() {
+  buildImageGrid();
+  buildGreetingPills();
+  buildFontPills();
+
+  document.getElementById('generateBtn').addEventListener('click', generatePostcard);
+
+  const { mode, data } = getMode();
+
+  if (mode === 'view') {
+    document.getElementById('builderMode').style.display = 'none';
+    document.querySelector('.brand p').textContent = 'Someone sent you a postcard ✦';
+    renderFront(data);
+    renderBack(data);
+    document.getElementById('shareUrl').value = window.location.href;
+    showPostcard();
+    // Auto-flip hint in view mode after 1.5s
+    setTimeout(() => {
+      const hint = document.getElementById('flipHint');
+      if (hint) hint.textContent = 'Tap to read the message ↻';
+    }, 600);
+
+  } else if (mode === 'error') {
+    document.getElementById('builderMode').style.display = 'none';
+    document.getElementById('errorMode').classList.add('visible');
+  }
+  // else: create mode — builder already visible by default
+}
+
+initApp();
+</script>
+</body>
+</html>
