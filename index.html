@@ -21,81 +21,110 @@
     --border: rgba(196,168,130,0.25);
     --shadow: 0 8px 32px rgba(0,0,0,0.08);
     --radius: 16px;
-    --postcard-w: 600px;
-    --postcard-h: 400px;
     --stamp-size: 80px;
     --line-color: #D4C4B0;
   }
 
   html, body {
-    min-height: 100%;
+    height: 100%;
     background: var(--bg);
     color: var(--text);
     font-family: 'DM Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
-  body {
+  /* ——————————————————— APP SHELL ——————————————————— */
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    animation: fadeDown 0.4s ease both;
+  }
+  .topbar-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+  .topbar-sub {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .topbar-right { display: flex; gap: 8px; align-items: center; }
+
+  /* ——————————————————— SPLIT LAYOUT ——————————————————— */
+  #builderLayout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    overflow: hidden;
+  }
+
+  /* LEFT: editor panel */
+  .editor-panel {
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: fadeRight 0.4s ease both;
+  }
+  .editor-panel::-webkit-scrollbar { width: 4px; }
+  .editor-panel::-webkit-scrollbar-track { background: transparent; }
+  .editor-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* RIGHT: preview panel */
+  .preview-panel {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 40px 16px 80px;
-    gap: 32px;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 20px;
+    background: var(--bg);
+    animation: fadeLeft 0.4s ease both;
+    overflow: hidden;
   }
 
-  /* ——————————————————— BRAND HEADER ——————————————————— */
-  .brand {
-    text-align: center;
-    animation: fadeUp 0.5s ease both;
-  }
-  .brand h1 {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(1.6rem, 4vw, 2.2rem);
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-  .brand p {
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin-top: 4px;
-  }
-
-  /* ——————————————————— BUILDER ——————————————————— */
-  #builderMode {
-    width: 100%;
-    max-width: 560px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    animation: fadeUp 0.5s 0.1s ease both;
-  }
-
+  /* ——————————————————— BUILDER CARDS ——————————————————— */
   .builder-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 24px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 16px;
     border: 1px solid var(--border);
   }
 
   .section-label {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--accent-dark);
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   /* Image picker */
   .image-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    gap: 6px;
   }
   .img-thumb {
     aspect-ratio: 3/2;
-    border-radius: 8px;
+    border-radius: 7px;
     overflow: hidden;
     cursor: pointer;
     border: 2px solid transparent;
@@ -103,95 +132,69 @@
     position: relative;
   }
   .img-thumb img {
-    width: 100%;
-    height: 100%;
+    width: 100%; height: 100%;
     object-fit: cover;
     display: block;
     pointer-events: none;
   }
-  .img-thumb:hover { transform: scale(1.03); }
-  .img-thumb.selected {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent);
-  }
+  .img-thumb:hover { transform: scale(1.04); }
+  .img-thumb.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
   .img-thumb.selected::after {
     content: '✓';
-    position: absolute;
-    top: 4px; right: 4px;
-    width: 18px; height: 18px;
-    background: var(--accent);
-    color: white;
-    border-radius: 50%;
-    font-size: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: absolute; top: 3px; right: 3px;
+    width: 16px; height: 16px;
+    background: var(--accent); color: white;
+    border-radius: 50%; font-size: 9px;
+    display: flex; align-items: center; justify-content: center;
     font-weight: 700;
   }
 
   /* Greeting pills */
-  .pill-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill {
-    padding: 8px 14px;
+    padding: 7px 12px;
     border-radius: 999px;
     border: 1.5px solid var(--border);
     background: transparent;
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--text);
     cursor: pointer;
     transition: all 0.15s;
     white-space: nowrap;
   }
   .pill:hover { border-color: var(--accent); color: var(--accent-dark); }
-  .pill.selected {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
-    font-weight: 500;
-  }
+  .pill.selected { background: var(--accent); border-color: var(--accent); color: white; font-weight: 500; }
 
   /* Font picker */
-  .font-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-  }
+  .font-row { display: flex; gap: 6px; margin-top: 10px; }
   .font-pill {
-    padding: 8px 18px;
+    padding: 7px 14px;
     border-radius: 999px;
     border: 1.5px solid var(--border);
     background: transparent;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 0.95rem;
     transition: all 0.15s;
     color: var(--text);
   }
   .font-pill:hover { border-color: var(--accent); }
-  .font-pill.selected {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
-  }
+  .font-pill.selected { background: var(--accent); border-color: var(--accent); color: white; }
   .font-pill.fp { font-family: 'Playfair Display', serif; }
-  .font-pill.fd { font-family: 'Dancing Script', cursive; font-size: 1.15rem; }
+  .font-pill.fd { font-family: 'Dancing Script', cursive; font-size: 1.05rem; }
   .font-pill.fs { font-family: 'DM Serif Display', serif; }
 
   /* Message textarea */
   .lined-textarea {
     width: 100%;
-    min-height: 120px;
+    min-height: 100px;
     border: none;
-    border-radius: 10px;
-    padding: 12px 14px;
+    border-radius: 8px;
+    padding: 10px 12px;
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text);
-    background: #F7F2ED;
+    background: var(--card);
     resize: vertical;
     outline: none;
     line-height: 2;
@@ -201,19 +204,12 @@
     background-attachment: local;
     transition: box-shadow 0.2s;
   }
-  .lined-textarea:focus {
-    box-shadow: 0 0 0 2px var(--accent);
-  }
+  .lined-textarea:focus { box-shadow: 0 0 0 2px var(--accent); }
 
-  .from-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 12px;
-  }
+  .from-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .from-label {
     font-family: 'Dancing Script', cursive;
-    font-size: 1.1rem;
+    font-size: 1rem;
     color: var(--muted);
     white-space: nowrap;
     flex-shrink: 0;
@@ -224,7 +220,7 @@
     border-bottom: 1.5px solid var(--line-color);
     background: transparent;
     font-family: 'Dancing Script', cursive;
-    font-size: 1.1rem;
+    font-size: 1rem;
     color: var(--text);
     padding: 4px 0;
     outline: none;
@@ -233,16 +229,83 @@
   .from-input:focus { border-color: var(--accent); }
   .from-input::placeholder { color: #C0B0A0; }
 
+  /* Image category tabs */
+  .img-category-tabs {
+    display: flex; gap: 6px; margin-bottom: 10px;
+  }
+  .cat-tab {
+    padding: 5px 12px; border-radius: 999px;
+    border: 1.5px solid var(--border); background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 0.78rem;
+    color: var(--muted); cursor: pointer; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .cat-tab:hover { border-color: var(--accent); color: var(--accent-dark); }
+  .cat-tab.selected { background: var(--accent); border-color: var(--accent); color: white; font-weight: 500; }
+
+  /* Custom greeting input */
+  .greeting-input {
+    margin-top: 10px;
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--text);
+    background: var(--card);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .greeting-input:focus { border-color: var(--accent); }
+  .greeting-input::placeholder { color: #C0B0A0; }
+
+  /* Stamp picker */
+  .stamp-picker { display: flex; gap: 10px; }
+  .stamp-option {
+    width: 60px; height: 60px;
+    border: 2px solid var(--border);
+    border-radius: 6px; padding: 4px;
+    background: white; cursor: pointer;
+    transition: all 0.15s; position: relative;
+    flex-shrink: 0;
+  }
+  .stamp-option svg { width: 100%; height: 100%; }
+  .stamp-option:hover { border-color: var(--accent); transform: scale(1.06); }
+  .stamp-option.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .stamp-option.selected::after {
+    content: '✓'; position: absolute; top: -6px; right: -6px;
+    width: 14px; height: 14px; background: var(--accent); color: white;
+    border-radius: 50%; font-size: 8px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* View mode CTA */
+  .view-cta {
+    display: inline-block;
+    padding: 11px 28px;
+    background: var(--accent);
+    color: white; text-decoration: none;
+    border-radius: 999px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 16px rgba(196,168,130,0.4);
+    transition: all 0.2s;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+  .view-cta:hover { background: var(--accent-dark); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(196,168,130,0.5); }
+
   /* Generate button */
   .generate-btn {
     width: 100%;
-    padding: 16px;
+    padding: 14px;
     background: var(--accent);
     color: white;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
     font-family: 'DM Sans', sans-serif;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     letter-spacing: 0.01em;
@@ -250,35 +313,23 @@
     box-shadow: 0 4px 16px rgba(196,168,130,0.4);
     margin-top: 4px;
   }
-  .generate-btn:hover {
-    background: var(--accent-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(196,168,130,0.5);
-  }
+  .generate-btn:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(196,168,130,0.5); }
   .generate-btn:active { transform: translateY(0); }
 
-  /* ——————————————————— POSTCARD SCENE ——————————————————— */
-  #postcardScene {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    animation: sceneIn 0.5s ease both;
-  }
-  #postcardScene.visible { display: flex; }
-
-  .flip-hint {
-    font-size: 0.8rem;
+  /* ——————————————————— PREVIEW AREA ——————————————————— */
+  .preview-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--muted);
-    letter-spacing: 0.05em;
-    transition: opacity 0.4s;
+    align-self: flex-start;
   }
-  .flip-hint.hidden { opacity: 0; pointer-events: none; }
 
   .postcard-scene {
     perspective: 1400px;
-    width: var(--postcard-w);
-    max-width: calc(100vw - 32px);
+    width: 100%;
+    max-width: 640px;
     cursor: pointer;
     filter: drop-shadow(0 12px 40px rgba(0,0,0,0.15));
     transition: filter 0.3s;
@@ -294,6 +345,9 @@
     border-radius: 12px;
   }
   .postcard.flipped { transform: rotateY(180deg); }
+  /* After "Send" — back face visible, slight perspective tilt */
+  .postcard.sent { transform: rotateY(180deg) rotateX(4deg) rotateZ(-2deg); }
+  .postcard.sent:hover { transform: rotateY(180deg) rotateX(2deg) rotateZ(-1deg); }
 
   .postcard-front,
   .postcard-back {
@@ -306,30 +360,35 @@
   }
 
   /* FRONT */
-  .postcard-front {
-    background-size: cover;
-    background-position: center;
-    background-color: #C4A882;
+  .postcard-front { background-color: #C4A882; }
+  .front-bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    transform-origin: center;
+    animation: kenBurns 12s ease-in-out infinite alternate;
+  }
+  @keyframes kenBurns {
+    from { transform: scale(1) translate(0, 0); }
+    to   { transform: scale(1.08) translate(-2%, -2%); }
   }
   .front-overlay {
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background: linear-gradient(transparent 45%, rgba(0,0,0,0.6) 100%);
   }
   .front-text {
     position: absolute;
-    bottom: 0;
-    left: 0; right: 0;
+    bottom: 0; left: 0; right: 0;
     padding: 20px 24px;
     color: white;
     text-align: center;
-    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-size: clamp(1.1rem, 3.5vw, 1.8rem);
     line-height: 1.2;
     text-shadow: 0 2px 12px rgba(0,0,0,0.4);
   }
   .front-text.font-playfair { font-family: 'Playfair Display', serif; font-style: italic; }
-  .front-text.font-dancing { font-family: 'Dancing Script', cursive; font-size: clamp(1.8rem, 5vw, 2.6rem); }
-  .front-text.font-dmserif { font-family: 'DM Serif Display', serif; }
+  .front-text.font-dancing  { font-family: 'Dancing Script', cursive; font-size: clamp(1.4rem, 4.5vw, 2.2rem); }
+  .front-text.font-dmserif  { font-family: 'DM Serif Display', serif; }
 
   /* BACK */
   .postcard-back {
@@ -337,379 +396,421 @@
     background: #FFFEF9;
     display: flex;
   }
-
-  /* Left floral panel */
   .back-left {
     width: 42%;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    padding: 12px;
+    display: flex; align-items: center; justify-content: center;
     background: linear-gradient(135deg, #FFF8F0 0%, #F5EDE0 100%);
     border-right: 1px solid var(--line-color);
   }
-  .back-left svg { width: 100%; height: auto; max-height: 340px; }
-
-  /* Right writing panel */
+  .back-left svg { width: 100%; height: auto; max-height: 300px; }
   .back-right {
-    flex: 1;
-    padding: 14px 16px 14px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex: 1; padding: 12px 14px 12px 14px;
+    display: flex; flex-direction: column; gap: 6px;
   }
-
-  /* Stamp area */
-  .stamp-area {
-    display: flex;
-    justify-content: flex-end;
-    align-items: flex-start;
-  }
+  .stamp-area { display: flex; justify-content: flex-end; align-items: flex-start; }
   .stamp-frame {
-    width: var(--stamp-size);
-    height: var(--stamp-size);
+    width: var(--stamp-size); height: var(--stamp-size);
     border: 2px solid #C8B89A;
-    border-radius: 4px;
-    padding: 4px;
-    position: relative;
-    background: white;
+    border-radius: 4px; padding: 4px;
+    position: relative; background: white;
     box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
   }
   .stamp-frame svg { width: 100%; height: 100%; }
-  .stamp-cancel {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .stamp-cancel line {
-    stroke: rgba(180,40,40,0.5);
-    stroke-width: 2;
-    stroke-dasharray: 4 3;
-  }
 
-  /* Address / writing lines */
   .writing-area { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .writing-lines {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-  .writing-line {
-    border-bottom: 1px solid var(--line-color);
-    height: 28px;
-    position: relative;
-  }
+  .writing-lines { display: flex; flex-direction: column; }
+  .writing-line { border-bottom: 1px solid var(--line-color); min-height: 26px; position: relative; }
   .msg-text {
-    position: absolute;
-    top: 0; left: 2px; right: 2px;
-    height: 100%;
-    font-family: 'Dancing Script', cursive;
-    font-size: 0.85rem;
-    color: var(--text);
-    line-height: 28px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: block; padding: 2px 2px 0;
+    font-family: 'Dancing Script', cursive; font-size: 0.8rem;
+    color: var(--text); line-height: 1.5;
+    word-break: break-word; white-space: normal;
   }
-
   .from-display {
-    margin-top: 6px;
+    margin-top: 4px;
     font-family: 'Dancing Script', cursive;
-    font-size: 0.9rem;
-    color: var(--muted);
-    text-align: right;
-    padding-right: 4px;
+    font-size: 0.85rem; color: var(--muted);
+    text-align: right; padding-right: 4px;
   }
 
-  /* ——————————————————— SHARE PANEL ——————————————————— */
+  /* Flip hint */
+  .flip-hint {
+    font-size: 0.75rem; color: var(--muted);
+    letter-spacing: 0.04em; transition: opacity 0.4s;
+  }
+  .flip-hint.hidden { opacity: 0; pointer-events: none; }
+
+  /* ——————————————————— SHARE PANEL (inline below preview) ——————————————————— */
   #sharePanel {
     display: none;
     width: 100%;
-    max-width: var(--postcard-w);
+    max-width: 640px;
     background: var(--card);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     border: 1px solid var(--border);
-    padding: 20px;
+    padding: 18px 20px;
     animation: fadeUp 0.4s ease both;
   }
   #sharePanel.visible { display: block; }
 
-  .share-url-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
+  .share-label {
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent-dark); margin-bottom: 10px;
   }
+  .share-primary-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .share-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 14px; border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; text-decoration: none;
+  }
+  .share-btn-native { background: var(--accent); color: white; box-shadow: 0 4px 14px rgba(196,168,130,0.4); }
+  .share-btn-native:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .share-btn-wa { background: #25D366; color: white; box-shadow: 0 4px 14px rgba(37,211,102,0.3); }
+  .share-btn-wa:hover { background: #1ebe5d; transform: translateY(-1px); }
+
+  .share-url-row { display: flex; gap: 8px; align-items: center; }
   .share-url-input {
-    flex: 1;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 0.8rem;
-    color: var(--muted);
-    background: #F7F2ED;
-    outline: none;
-    font-family: monospace;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    flex: 1; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-size: 0.75rem; color: var(--muted);
+    background: #F7F2ED; outline: none; font-family: monospace;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .copy-btn {
-    padding: 10px 18px;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-    flex-shrink: 0;
+    padding: 8px 14px; background: transparent; color: var(--accent-dark);
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap; flex-shrink: 0;
   }
-  .copy-btn:hover { background: var(--accent-dark); }
-
-  .share-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 10px;
-  }
+  .copy-btn:hover { border-color: var(--accent); background: rgba(196,168,130,0.08); }
+  .share-actions { display: flex; gap: 8px; margin-top: 8px; }
   .text-btn {
-    flex: 1;
-    padding: 10px;
-    background: transparent;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.15s;
-    text-align: center;
+    flex: 1; padding: 8px; background: transparent;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem; color: var(--muted);
+    cursor: pointer; transition: all 0.15s; text-align: center;
   }
   .text-btn:hover { border-color: var(--accent); color: var(--accent-dark); }
 
+  /* ——————————————————— FULL-PAGE VIEW MODE ——————————————————— */
+  #viewMode {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 20px;
+    animation: sceneIn 0.5s ease both;
+  }
+  #viewMode.visible { display: flex; }
+
   /* ——————————————————— ERROR MODE ——————————————————— */
   #errorMode {
-    display: none;
-    text-align: center;
-    padding: 40px 20px;
+    display: none; text-align: center;
+    padding: 60px 20px; flex: 1;
+    flex-direction: column; align-items: center; justify-content: center;
     animation: fadeUp 0.4s ease both;
   }
-  #errorMode.visible { display: block; }
+  #errorMode.visible { display: flex; }
   #errorMode h2 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; margin-bottom: 8px; }
   #errorMode p { color: var(--muted); margin-bottom: 24px; }
 
   /* ——————————————————— FOOTER ——————————————————— */
   footer {
-    color: var(--muted);
-    font-size: 0.78rem;
-    text-align: center;
-    opacity: 0.7;
+    color: var(--muted); font-size: 0.75rem;
+    text-align: center; padding: 12px; opacity: 0.7; flex-shrink: 0;
   }
   footer a { color: var(--accent-dark); text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
   /* ——————————————————— TOAST ——————————————————— */
   #toast {
-    position: fixed;
-    bottom: 28px;
-    left: 50%;
+    position: fixed; bottom: 24px; left: 50%;
     transform: translateX(-50%) translateY(80px);
-    background: var(--text);
-    color: white;
-    padding: 10px 22px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 500;
+    background: var(--text); color: white;
+    padding: 10px 22px; border-radius: 999px;
+    font-size: 0.85rem; font-weight: 500;
     pointer-events: none;
     transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    z-index: 100;
-    white-space: nowrap;
+    z-index: 100; white-space: nowrap;
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
   /* ——————————————————— ANIMATIONS ——————————————————— */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes sceneIn {
-    from { opacity: 0; transform: scale(0.94) translateY(20px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeRight{ from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes fadeLeft { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes sceneIn  { from { opacity:0; transform:scale(0.94) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
 
-  .builder-card:nth-child(1) { animation: fadeUp 0.45s 0.05s ease both; }
-  .builder-card:nth-child(2) { animation: fadeUp 0.45s 0.12s ease both; }
-  .builder-card:nth-child(3) { animation: fadeUp 0.45s 0.19s ease both; }
-  .builder-card:nth-child(4) { animation: fadeUp 0.45s 0.26s ease both; }
+  .builder-card:nth-child(1) { animation: fadeUp 0.4s 0.05s ease both; }
+  .builder-card:nth-child(2) { animation: fadeUp 0.4s 0.10s ease both; }
+  .builder-card:nth-child(3) { animation: fadeUp 0.4s 0.15s ease both; }
+  .builder-card:nth-child(4) { animation: fadeUp 0.4s 0.20s ease both; }
 
   /* ——————————————————— RESPONSIVE ——————————————————— */
-  @media (max-width: 640px) {
-    body { padding: 24px 12px 60px; }
-    .image-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .pill { font-size: 0.8rem; padding: 7px 11px; }
-    .postcard-scene { max-width: calc(100vw - 24px); }
-    .from-display { font-size: 0.8rem; }
-    .msg-text { font-size: 0.78rem; }
+  @media (max-width: 860px) {
+    #builderLayout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      overflow: visible;
+    }
+    .editor-panel {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      overflow-y: visible;
+    }
+    .preview-panel {
+      padding: 20px 16px 32px;
+    }
   }
 </style>
 </head>
 <body>
 
-<div class="brand">
-  <h1>Send a Postcard</h1>
-  <p>Pick an image, write your message, share the link.</p>
-</div>
+<div id="app">
 
-<!-- BUILDER -->
-<div id="builderMode">
-
-  <div class="builder-card">
-    <div class="section-label">Choose your image</div>
-    <div class="image-grid" id="imageGrid"></div>
-  </div>
-
-  <div class="builder-card">
-    <div class="section-label">Your greeting</div>
-    <div class="pill-row" id="greetingPills"></div>
-    <div class="font-row" id="fontPills">
-      <button class="font-pill fp selected" data-font="0">Playfair</button>
-      <button class="font-pill fd" data-font="1">Dancing</button>
-      <button class="font-pill fs" data-font="2">Serif</button>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div>
+      <div class="topbar-brand">Postcard</div>
+      <div class="topbar-sub" id="topbarSub">Pick an image, write your message, share the link.</div>
     </div>
-  </div>
+    <div class="topbar-right"></div>
+  </header>
 
-  <div class="builder-card">
-    <div class="section-label">Write your message</div>
-    <textarea class="lined-textarea" id="msgInput" rows="5" placeholder="Write your message here..."></textarea>
-    <div class="from-row">
-      <span class="from-label">From:</span>
-      <input class="from-input" type="text" id="fromInput" placeholder="your name">
-    </div>
-  </div>
+  <!-- CREATE MODE: split layout -->
+  <div id="builderLayout">
 
-  <button class="generate-btn" id="generateBtn">Preview & Share ✦</button>
+    <!-- LEFT: editor -->
+    <div class="editor-panel" id="editorPanel">
 
-</div>
-
-<!-- POSTCARD -->
-<div id="postcardScene">
-  <div class="postcard-scene" id="postcardWrap">
-    <div class="postcard" id="postcard">
-
-      <div class="postcard-front" id="postcardFront">
-        <div class="front-overlay"></div>
-        <div class="front-text" id="frontText"></div>
+      <div class="builder-card">
+        <div class="section-label">Choose your image</div>
+        <div class="img-category-tabs" id="imgCategoryTabs">
+          <button class="cat-tab selected" data-cat="flowers">🌸 Flowers</button>
+          <button class="cat-tab" data-cat="scenic">⛰️ Scenic</button>
+          <button class="cat-tab" data-cat="cozy">☕ Cozy</button>
+        </div>
+        <div class="image-grid" id="imageGrid"></div>
       </div>
 
-      <div class="postcard-back" id="postcardBack">
-        <!-- Left: floral decoration -->
-        <div class="back-left">
-          <svg viewBox="0 0 160 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <!-- Main stem -->
-            <path d="M80 210 Q78 160 82 120 Q85 90 80 60" stroke="#8B7355" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <!-- Left branch -->
-            <path d="M80 140 Q55 125 42 110" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-            <!-- Right branch -->
-            <path d="M81 130 Q105 118 116 105" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-            <!-- Small left branch -->
-            <path d="M80 165 Q62 155 54 148" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-            <!-- Small right branch -->
-            <path d="M80 155 Q98 147 104 140" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-            <!-- Top flower -->
-            <circle cx="80" cy="58" r="10" fill="#C4A882" opacity="0.9"/>
-            <circle cx="80" cy="58" r="5" fill="#A08860"/>
-            <ellipse cx="68" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(-30 68 52)"/>
-            <ellipse cx="92" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(30 92 52)"/>
-            <ellipse cx="68" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(30 68 64)"/>
-            <ellipse cx="92" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(-30 92 64)"/>
-            <!-- Left branch flower -->
-            <circle cx="42" cy="110" r="7" fill="#D4B896" opacity="0.85"/>
-            <circle cx="42" cy="110" r="3.5" fill="#A08860"/>
-            <ellipse cx="34" cy="106" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 34 106)"/>
-            <ellipse cx="50" cy="106" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 50 106)"/>
-            <ellipse cx="34" cy="114" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 34 114)"/>
-            <ellipse cx="50" cy="114" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 50 114)"/>
-            <!-- Right branch flower -->
-            <circle cx="116" cy="105" r="7" fill="#C4A882" opacity="0.85"/>
-            <circle cx="116" cy="105" r="3.5" fill="#8B7355"/>
-            <ellipse cx="108" cy="101" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 108 101)"/>
-            <ellipse cx="124" cy="101" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 124 101)"/>
-            <ellipse cx="108" cy="109" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 108 109)"/>
-            <ellipse cx="124" cy="109" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 124 109)"/>
-            <!-- Small bud left -->
-            <ellipse cx="54" cy="148" rx="4" ry="6" fill="#C4A882" opacity="0.7"/>
-            <ellipse cx="54" cy="148" rx="2" ry="3" fill="#8B7355"/>
-            <!-- Small bud right -->
-            <ellipse cx="104" cy="140" rx="4" ry="6" fill="#D4B896" opacity="0.7"/>
-            <ellipse cx="104" cy="140" rx="2" ry="3" fill="#8B7355"/>
-            <!-- Leaves along main stem -->
-            <ellipse cx="76" cy="88" rx="5" ry="10" fill="#A89070" opacity="0.5" transform="rotate(-20 76 88)"/>
-            <ellipse cx="85" cy="100" rx="5" ry="10" fill="#8B7355" opacity="0.4" transform="rotate(20 85 100)"/>
-            <ellipse cx="75" cy="115" rx="4" ry="8" fill="#A89070" opacity="0.45" transform="rotate(-15 75 115)"/>
-            <ellipse cx="84" cy="178" rx="4" ry="8" fill="#8B7355" opacity="0.35" transform="rotate(15 84 178)"/>
-            <!-- Bottom decorative dots -->
-            <circle cx="60" cy="200" r="2.5" fill="#C4A882" opacity="0.4"/>
-            <circle cx="80" cy="205" r="2" fill="#A08860" opacity="0.35"/>
-            <circle cx="100" cy="200" r="2.5" fill="#C4A882" opacity="0.4"/>
-          </svg>
+      <div class="builder-card">
+        <div class="section-label">Your greeting</div>
+        <div class="pill-row" id="greetingPills"></div>
+        <input class="greeting-input" id="greetingInput" type="text" placeholder="or type a custom greeting…" maxlength="48">
+        <div class="font-row" id="fontPills">
+          <button class="font-pill fp selected" data-font="0">Playfair</button>
+          <button class="font-pill fd" data-font="1">Dancing</button>
+          <button class="font-pill fs" data-font="2">Serif</button>
         </div>
+      </div>
 
-        <!-- Right: stamp + lines + from -->
-        <div class="back-right">
-          <div class="stamp-area">
-            <div class="stamp-frame" id="stampFrame">
-              <!-- Stamp SVG filled by JS -->
-              <svg class="stamp-cancel" viewBox="0 0 80 80">
-                <line x1="0" y1="20" x2="80" y2="35"/>
-                <line x1="0" y1="32" x2="80" y2="47"/>
+      <div class="builder-card">
+        <div class="section-label">Write your message</div>
+        <textarea class="lined-textarea" id="msgInput" rows="4" placeholder="Write your message here..."></textarea>
+        <div class="from-row">
+          <span class="from-label">From:</span>
+          <input class="from-input" type="text" id="fromInput" placeholder="your name">
+        </div>
+      </div>
+
+      <div class="builder-card">
+        <div class="section-label">Stamp</div>
+        <div class="stamp-picker" id="stampPicker"></div>
+      </div>
+
+      <button class="generate-btn" id="generateBtn">Send this postcard ✦</button>
+
+    </div>
+
+    <!-- RIGHT: live preview -->
+    <div class="preview-panel" id="previewPanel">
+      <div class="postcard-scene" id="postcardWrap">
+        <div class="postcard" id="postcard">
+
+          <div class="postcard-front" id="postcardFront">
+            <img class="front-bg" id="frontBgImg" src="" alt="">
+            <div class="front-overlay"></div>
+            <div class="front-text" id="frontText"></div>
+          </div>
+
+          <div class="postcard-back" id="postcardBack">
+            <div class="back-left">
+              <svg viewBox="0 0 160 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M80 210 Q78 160 82 120 Q85 90 80 60" stroke="#8B7355" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M80 140 Q55 125 42 110" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M81 130 Q105 118 116 105" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M80 165 Q62 155 54 148" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                <path d="M80 155 Q98 147 104 140" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                <circle cx="80" cy="58" r="10" fill="#C4A882" opacity="0.9"/>
+                <circle cx="80" cy="58" r="5" fill="#A08860"/>
+                <ellipse cx="68" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(-30 68 52)"/>
+                <ellipse cx="92" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(30 92 52)"/>
+                <ellipse cx="68" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(30 68 64)"/>
+                <ellipse cx="92" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(-30 92 64)"/>
+                <circle cx="42" cy="110" r="7" fill="#D4B896" opacity="0.85"/>
+                <circle cx="42" cy="110" r="3.5" fill="#A08860"/>
+                <ellipse cx="34" cy="106" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 34 106)"/>
+                <ellipse cx="50" cy="106" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 50 106)"/>
+                <ellipse cx="34" cy="114" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 34 114)"/>
+                <ellipse cx="50" cy="114" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 50 114)"/>
+                <circle cx="116" cy="105" r="7" fill="#C4A882" opacity="0.85"/>
+                <circle cx="116" cy="105" r="3.5" fill="#8B7355"/>
+                <ellipse cx="108" cy="101" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 108 101)"/>
+                <ellipse cx="124" cy="101" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 124 101)"/>
+                <ellipse cx="108" cy="109" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 108 109)"/>
+                <ellipse cx="124" cy="109" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 124 109)"/>
+                <ellipse cx="54" cy="148" rx="4" ry="6" fill="#C4A882" opacity="0.7"/>
+                <ellipse cx="54" cy="148" rx="2" ry="3" fill="#8B7355"/>
+                <ellipse cx="104" cy="140" rx="4" ry="6" fill="#D4B896" opacity="0.7"/>
+                <ellipse cx="104" cy="140" rx="2" ry="3" fill="#8B7355"/>
+                <ellipse cx="76" cy="88" rx="5" ry="10" fill="#A89070" opacity="0.5" transform="rotate(-20 76 88)"/>
+                <ellipse cx="85" cy="100" rx="5" ry="10" fill="#8B7355" opacity="0.4" transform="rotate(20 85 100)"/>
+                <ellipse cx="75" cy="115" rx="4" ry="8" fill="#A89070" opacity="0.45" transform="rotate(-15 75 115)"/>
+                <ellipse cx="84" cy="178" rx="4" ry="8" fill="#8B7355" opacity="0.35" transform="rotate(15 84 178)"/>
+                <circle cx="60" cy="200" r="2.5" fill="#C4A882" opacity="0.4"/>
+                <circle cx="80" cy="205" r="2" fill="#A08860" opacity="0.35"/>
+                <circle cx="100" cy="200" r="2.5" fill="#C4A882" opacity="0.4"/>
               </svg>
             </div>
+            <div class="back-right">
+              <div class="stamp-area">
+                <div class="stamp-frame" id="stampFrame">
+                </div>
+              </div>
+              <div class="writing-area">
+                <div class="writing-lines" id="writingLines">
+                  <div class="writing-line"><span class="msg-text" id="msgLine0"></span></div>
+                  <div class="writing-line"><span class="msg-text" id="msgLine1"></span></div>
+                  <div class="writing-line"><span class="msg-text" id="msgLine2"></span></div>
+                  <div class="writing-line"><span class="msg-text" id="msgLine3"></span></div>
+                  <div class="writing-line"><span class="msg-text" id="msgLine4"></span></div>
+                </div>
+                <div class="from-display" id="fromDisplay"></div>
+              </div>
+            </div>
           </div>
 
-          <div class="writing-area">
-            <div class="writing-lines" id="writingLines">
-              <div class="writing-line"><span class="msg-text" id="msgLine0"></span></div>
-              <div class="writing-line"><span class="msg-text" id="msgLine1"></span></div>
-              <div class="writing-line"><span class="msg-text" id="msgLine2"></span></div>
-              <div class="writing-line"><span class="msg-text" id="msgLine3"></span></div>
-              <div class="writing-line"><span class="msg-text" id="msgLine4"></span></div>
-            </div>
-            <div class="from-display" id="fromDisplay"></div>
-          </div>
+        </div><!-- .postcard -->
+      </div><!-- .postcard-scene -->
+
+      <div class="flip-hint" id="flipHint">Tap to flip ↻</div>
+
+      <!-- Share panel lives here in the preview column -->
+      <div id="sharePanel">
+        <div class="share-label">Share this postcard</div>
+        <div class="share-primary-row">
+          <button class="share-btn share-btn-native" id="shareNativeBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            Share
+          </button>
+          <a class="share-btn share-btn-wa" id="shareWaBtn" href="#" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            WhatsApp
+          </a>
+        </div>
+        <div class="share-url-row">
+          <input class="share-url-input" type="text" id="shareUrl" readonly>
+          <button class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+        <div class="share-actions">
+          <button class="text-btn" id="editBtn">✎ Edit</button>
+          <button class="text-btn" id="newBtn">✦ New postcard</button>
         </div>
       </div>
 
-    </div><!-- .postcard -->
-  </div><!-- .postcard-scene -->
+    </div><!-- .preview-panel -->
 
-  <div class="flip-hint" id="flipHint">Tap to flip ↻</div>
-</div><!-- #postcardScene -->
+  </div><!-- #builderLayout -->
 
-<!-- SHARE PANEL -->
-<div id="sharePanel">
-  <div class="share-url-row">
-    <input class="share-url-input" type="text" id="shareUrl" readonly>
-    <button class="copy-btn" id="copyBtn">Copy link</button>
+  <!-- VIEW MODE (recipient opens link) -->
+  <div id="viewMode">
+    <div class="postcard-scene" id="viewPostcardWrap">
+      <div class="postcard" id="viewPostcard">
+        <div class="postcard-front" id="viewFront">
+          <img class="front-bg" id="viewFrontBgImg" src="" alt="">
+          <div class="front-overlay"></div>
+          <div class="front-text" id="viewFrontText"></div>
+        </div>
+        <div class="postcard-back" id="viewBack">
+          <div class="back-left">
+            <svg viewBox="0 0 160 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M80 210 Q78 160 82 120 Q85 90 80 60" stroke="#8B7355" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M80 140 Q55 125 42 110" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M81 130 Q105 118 116 105" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M80 165 Q62 155 54 148" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+              <path d="M80 155 Q98 147 104 140" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+              <circle cx="80" cy="58" r="10" fill="#C4A882" opacity="0.9"/>
+              <circle cx="80" cy="58" r="5" fill="#A08860"/>
+              <ellipse cx="68" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(-30 68 52)"/>
+              <ellipse cx="92" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(30 92 52)"/>
+              <ellipse cx="68" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(30 68 64)"/>
+              <ellipse cx="92" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(-30 92 64)"/>
+              <circle cx="42" cy="110" r="7" fill="#D4B896" opacity="0.85"/>
+              <circle cx="42" cy="110" r="3.5" fill="#A08860"/>
+              <ellipse cx="34" cy="106" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 34 106)"/>
+              <ellipse cx="50" cy="106" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 50 106)"/>
+              <ellipse cx="34" cy="114" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 34 114)"/>
+              <ellipse cx="50" cy="114" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 50 114)"/>
+              <circle cx="116" cy="105" r="7" fill="#C4A882" opacity="0.85"/>
+              <circle cx="116" cy="105" r="3.5" fill="#8B7355"/>
+              <ellipse cx="108" cy="101" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 108 101)"/>
+              <ellipse cx="124" cy="101" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 124 101)"/>
+              <ellipse cx="108" cy="109" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 108 109)"/>
+              <ellipse cx="124" cy="109" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 124 109)"/>
+              <ellipse cx="54" cy="148" rx="4" ry="6" fill="#C4A882" opacity="0.7"/>
+              <ellipse cx="54" cy="148" rx="2" ry="3" fill="#8B7355"/>
+              <ellipse cx="104" cy="140" rx="4" ry="6" fill="#D4B896" opacity="0.7"/>
+              <ellipse cx="104" cy="140" rx="2" ry="3" fill="#8B7355"/>
+              <ellipse cx="76" cy="88" rx="5" ry="10" fill="#A89070" opacity="0.5" transform="rotate(-20 76 88)"/>
+              <ellipse cx="85" cy="100" rx="5" ry="10" fill="#8B7355" opacity="0.4" transform="rotate(20 85 100)"/>
+              <ellipse cx="75" cy="115" rx="4" ry="8" fill="#A89070" opacity="0.45" transform="rotate(-15 75 115)"/>
+              <ellipse cx="84" cy="178" rx="4" ry="8" fill="#8B7355" opacity="0.35" transform="rotate(15 84 178)"/>
+              <circle cx="60" cy="200" r="2.5" fill="#C4A882" opacity="0.4"/>
+              <circle cx="80" cy="205" r="2" fill="#A08860" opacity="0.35"/>
+              <circle cx="100" cy="200" r="2.5" fill="#C4A882" opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="back-right">
+            <div class="stamp-area">
+              <div class="stamp-frame" id="viewStampFrame">
+              </div>
+            </div>
+            <div class="writing-area">
+              <div class="writing-lines">
+                <div class="writing-line"><span class="msg-text" id="viewMsgLine0"></span></div>
+                <div class="writing-line"><span class="msg-text" id="viewMsgLine1"></span></div>
+                <div class="writing-line"><span class="msg-text" id="viewMsgLine2"></span></div>
+                <div class="writing-line"><span class="msg-text" id="viewMsgLine3"></span></div>
+                <div class="writing-line"><span class="msg-text" id="viewMsgLine4"></span></div>
+              </div>
+              <div class="from-display" id="viewFromDisplay"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-hint" id="viewFlipHint">Tap to read the message ↻</div>
+    <a class="view-cta" href="" id="viewCtaLink">✦ Send your own postcard</a>
   </div>
-  <div class="share-actions">
-    <button class="text-btn" id="editBtn">✎ Edit</button>
-    <button class="text-btn" id="newBtn">✦ Make another</button>
+
+  <!-- ERROR MODE -->
+  <div id="errorMode">
+    <h2>Oops, broken link</h2>
+    <p>This postcard link seems corrupted. Start fresh?</p>
+    <button class="generate-btn" style="max-width:240px" onclick="window.location.href=window.location.pathname">Create a postcard</button>
   </div>
-</div>
 
-<!-- ERROR -->
-<div id="errorMode">
-  <h2>Oops, broken link</h2>
-  <p>This postcard link seems corrupted. Start fresh?</p>
-  <button class="generate-btn" style="max-width:240px;margin:0 auto;display:block" onclick="window.location.href=window.location.pathname">Create a postcard</button>
-</div>
+  <footer id="footer">
+    Made with ✦ &nbsp;·&nbsp; <a href="https://ayushiux.github.io/tapcard/" target="_blank">tapcard</a>
+  </footer>
 
-<footer id="footer">
-  Made with ✦ &nbsp;·&nbsp; <a href="https://ayushiux.github.io/tapcard/" target="_blank">tapcard</a>
-</footer>
+</div><!-- #app -->
 
 <div id="toast"></div>
 
@@ -718,14 +819,22 @@
 // DATA
 // ——————————————————————————————————————————————
 const IMAGES = [
-  { url: 'https://images.unsplash.com/photo-1490750967868-88df5691cc88?w=800', label: 'Tulips' },
-  { url: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=800', label: 'Sunflowers' },
-  { url: 'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=800', label: 'Pink blooms' },
-  { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800', label: 'Forest' },
-  { url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', label: 'Mountains' },
-  { url: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800', label: 'Lake' },
-  { url: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800', label: 'Coast' },
-  { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800', label: 'Snowy peaks' },
+  // Flowers
+  { url: 'https://images.unsplash.com/photo-1487530811015-780780b26f33?w=800', label: 'Tulips', cat: '🌷' },
+  { url: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=800', label: 'Sunflowers', cat: '🌻' },
+  { url: 'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=800', label: 'Pink blooms', cat: '🌸' },
+  { url: 'https://images.unsplash.com/photo-1468327768560-75b778cbb551?w=800', label: 'Lavender', cat: '💜' },
+  { url: 'https://images.unsplash.com/photo-1462275646964-a0e3386b89fa?w=800', label: 'Roses', cat: '🌹' },
+  // Scenic
+  { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800', label: 'Forest', cat: '🌲' },
+  { url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800', label: 'Mountains', cat: '⛰️' },
+  { url: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800', label: 'Lake', cat: '🏞️' },
+  { url: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800', label: 'Coast', cat: '🌊' },
+  { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800', label: 'Snowy peaks', cat: '❄️' },
+  // Cozy
+  { url: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=800', label: 'Autumn', cat: '🍂' },
+  { url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800', label: 'Cozy café', cat: '☕' },
+  { url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800', label: 'Northern lights', cat: '🌌' },
 ];
 
 const GREETINGS = [
@@ -737,10 +846,8 @@ const GREETINGS = [
 ];
 
 const FONTS = ['font-playfair', 'font-dancing', 'font-dmserif'];
-const FONT_NAMES = ['Playfair', 'Dancing', 'Serif'];
 
 const STAMPS = [
-  // Stamp 0: Floral
   `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="36" cy="36" r="33" stroke="#8B7355" stroke-width="1.5" fill="none"/>
     <circle cx="36" cy="36" r="8" fill="#C4A882"/>
@@ -752,14 +859,12 @@ const STAMPS = [
     <ellipse cx="36" cy="20" rx="5" ry="8" fill="#C4A882" opacity="0.6"/>
     <ellipse cx="36" cy="52" rx="5" ry="8" fill="#C4A882" opacity="0.6"/>
   </svg>`,
-  // Stamp 1: Geometric
   `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect x="4" y="4" width="64" height="64" rx="3" stroke="#8B7355" stroke-width="1.5" fill="none"/>
     <polygon points="36,10 44,28 64,28 49,40 55,58 36,47 17,58 23,40 8,28 28,28" fill="#C4A882" opacity="0.8"/>
     <polygon points="36,18 41,30 55,30 44,38 48,52 36,44 24,52 28,38 17,30 31,30" fill="#FDFAF6"/>
     <circle cx="36" cy="36" r="6" fill="#8B7355" opacity="0.5"/>
   </svg>`,
-  // Stamp 2: Camera
   `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect x="2" y="2" width="68" height="68" rx="4" stroke="#8B7355" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>
     <rect x="12" y="22" width="48" height="30" rx="4" stroke="#8B7355" stroke-width="1.5" fill="none"/>
@@ -770,8 +875,114 @@ const STAMPS = [
   </svg>`,
 ];
 
+const BOTANICALS = [
+  // 1 — Stems with round flowers (current default)
+  `<svg viewBox="0 0 160 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M80 210 Q78 160 82 120 Q85 90 80 60" stroke="#8B7355" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M80 140 Q55 125 42 110" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M81 130 Q105 118 116 105" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M80 165 Q62 155 54 148" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M80 155 Q98 147 104 140" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <circle cx="80" cy="58" r="10" fill="#C4A882" opacity="0.9"/>
+    <circle cx="80" cy="58" r="5" fill="#A08860"/>
+    <ellipse cx="68" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(-30 68 52)"/>
+    <ellipse cx="92" cy="52" rx="6" ry="8" fill="#C4A882" opacity="0.7" transform="rotate(30 92 52)"/>
+    <ellipse cx="68" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(30 68 64)"/>
+    <ellipse cx="92" cy="64" rx="6" ry="8" fill="#D4B896" opacity="0.7" transform="rotate(-30 92 64)"/>
+    <circle cx="42" cy="110" r="7" fill="#D4B896" opacity="0.85"/>
+    <circle cx="42" cy="110" r="3.5" fill="#A08860"/>
+    <ellipse cx="34" cy="106" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 34 106)"/>
+    <ellipse cx="50" cy="106" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 50 106)"/>
+    <ellipse cx="34" cy="114" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(25 34 114)"/>
+    <ellipse cx="50" cy="114" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(-25 50 114)"/>
+    <circle cx="116" cy="105" r="7" fill="#C4A882" opacity="0.85"/>
+    <circle cx="116" cy="105" r="3.5" fill="#8B7355"/>
+    <ellipse cx="108" cy="101" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 108 101)"/>
+    <ellipse cx="124" cy="101" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 124 101)"/>
+    <ellipse cx="108" cy="109" rx="4.5" ry="6" fill="#D4B896" opacity="0.6" transform="rotate(25 108 109)"/>
+    <ellipse cx="124" cy="109" rx="4.5" ry="6" fill="#C4A882" opacity="0.6" transform="rotate(-25 124 109)"/>
+    <ellipse cx="54" cy="148" rx="4" ry="6" fill="#C4A882" opacity="0.7"/>
+    <ellipse cx="104" cy="140" rx="4" ry="6" fill="#D4B896" opacity="0.7"/>
+    <ellipse cx="76" cy="88" rx="5" ry="10" fill="#A89070" opacity="0.5" transform="rotate(-20 76 88)"/>
+    <ellipse cx="85" cy="100" rx="5" ry="10" fill="#8B7355" opacity="0.4" transform="rotate(20 85 100)"/>
+  </svg>`,
+
+  // 2 — Tulip bunch
+  `<svg viewBox="0 0 160 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 210 Q58 170 60 140 Q62 120 60 95" stroke="#7A9A6A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M80 210 Q80 165 80 130 Q80 108 80 80" stroke="#6B8B5A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M100 210 Q102 170 100 140 Q98 120 100 95" stroke="#7A9A6A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M70 170 Q55 165 48 158" stroke="#7A9A6A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="48" cy="155" rx="8" ry="5" fill="#8BB87A" opacity="0.7" transform="rotate(-30 48 155)"/>
+    <path d="M90 160 Q105 155 112 148" stroke="#6B8B5A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="113" cy="146" rx="8" ry="5" fill="#7A9A6A" opacity="0.7" transform="rotate(25 113 146)"/>
+    <ellipse cx="60" cy="88" rx="9" ry="14" fill="#E8A0A8" opacity="0.85"/>
+    <ellipse cx="60" cy="86" rx="6" ry="10" fill="#F0B8BE"/>
+    <ellipse cx="53" cy="92" rx="5" ry="10" fill="#E8A0A8" opacity="0.75" transform="rotate(-20 53 92)"/>
+    <ellipse cx="67" cy="92" rx="5" ry="10" fill="#E8A0A8" opacity="0.75" transform="rotate(20 67 92)"/>
+    <ellipse cx="80" cy="72" rx="9" ry="14" fill="#C4A882" opacity="0.9"/>
+    <ellipse cx="80" cy="70" rx="6" ry="10" fill="#D4B896"/>
+    <ellipse cx="73" cy="76" rx="5" ry="10" fill="#C4A882" opacity="0.75" transform="rotate(-20 73 76)"/>
+    <ellipse cx="87" cy="76" rx="5" ry="10" fill="#C4A882" opacity="0.75" transform="rotate(20 87 76)"/>
+    <ellipse cx="100" cy="88" rx="9" ry="14" fill="#DDA0B0" opacity="0.85"/>
+    <ellipse cx="100" cy="86" rx="6" ry="10" fill="#EAB8C4"/>
+    <ellipse cx="93" cy="92" rx="5" ry="10" fill="#DDA0B0" opacity="0.75" transform="rotate(-20 93 92)"/>
+    <ellipse cx="107" cy="92" rx="5" ry="10" fill="#DDA0B0" opacity="0.75" transform="rotate(20 107 92)"/>
+    <ellipse cx="68" cy="135" rx="12" ry="6" fill="#8BB87A" opacity="0.5" transform="rotate(-15 68 135)"/>
+    <ellipse cx="92" cy="130" rx="12" ry="6" fill="#7A9A6A" opacity="0.5" transform="rotate(15 92 130)"/>
+  </svg>`,
+
+  // 3 — Wildflower meadow / daisy style
+  `<svg viewBox="0 0 160 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M50 215 Q52 185 54 160 Q56 140 50 115" stroke="#8B9A7A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M80 215 Q78 180 80 150 Q82 125 80 95" stroke="#7A8B6A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M110 215 Q108 185 106 160 Q104 140 110 115" stroke="#8B9A7A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M65 215 Q66 190 68 170" stroke="#9AA87A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M95 215 Q94 190 92 168" stroke="#9AA87A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M60 165 Q45 158 38 150" stroke="#8B9A7A" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M80 148 Q95 140 102 132" stroke="#7A8B6A" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <ellipse cx="38" cy="148" rx="7" ry="4" fill="#A0B880" opacity="0.6" transform="rotate(-20 38 148)"/>
+    <ellipse cx="102" cy="130" rx="7" ry="4" fill="#8B9A7A" opacity="0.6" transform="rotate(15 102 130)"/>
+    <circle cx="50" cy="113" r="5" fill="#F5D76E" opacity="0.9"/>
+    <circle cx="50" cy="113" r="2.5" fill="#D4A820"/>
+    ${[0,45,90,135,180,225,270,315].map(a => `<ellipse cx="${50+8*Math.cos(a*Math.PI/180)}" cy="${113+8*Math.sin(a*Math.PI/180)}" rx="3" ry="5" fill="#FDFAF6" opacity="0.85" transform="rotate(${a} ${50+8*Math.cos(a*Math.PI/180)} ${113+8*Math.sin(a*Math.PI/180)})"/>`).join('')}
+    <circle cx="80" cy="93" r="6" fill="#F5D76E" opacity="0.9"/>
+    <circle cx="80" cy="93" r="3" fill="#D4A820"/>
+    ${[0,45,90,135,180,225,270,315].map(a => `<ellipse cx="${80+9*Math.cos(a*Math.PI/180)}" cy="${93+9*Math.sin(a*Math.PI/180)}" rx="3.5" ry="6" fill="#FDFAF6" opacity="0.85" transform="rotate(${a} ${80+9*Math.cos(a*Math.PI/180)} ${93+9*Math.sin(a*Math.PI/180)})"/>`).join('')}
+    <circle cx="110" cy="113" r="5" fill="#F5D76E" opacity="0.9"/>
+    <circle cx="110" cy="113" r="2.5" fill="#D4A820"/>
+    ${[0,45,90,135,180,225,270,315].map(a => `<ellipse cx="${110+8*Math.cos(a*Math.PI/180)}" cy="${113+8*Math.sin(a*Math.PI/180)}" rx="3" ry="5" fill="#FDFAF6" opacity="0.85" transform="rotate(${a} ${110+8*Math.cos(a*Math.PI/180)} ${113+8*Math.sin(a*Math.PI/180)})"/>`).join('')}
+    <circle cx="68" cy="168" r="4" fill="#FFB8C8" opacity="0.8"/>
+    <circle cx="68" cy="168" r="2" fill="#E07888"/>
+    <circle cx="92" cy="166" r="3.5" fill="#C8D4A0" opacity="0.8"/>
+    <circle cx="92" cy="166" r="1.8" fill="#8B9A6A"/>
+    <ellipse cx="80" cy="185" rx="18" ry="5" fill="#A0B880" opacity="0.3"/>
+  </svg>`,
+
+  // 4 — Cherry blossom branch
+  `<svg viewBox="0 0 160 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M30 220 Q35 190 50 165 Q65 140 80 120 Q95 100 110 75 Q118 60 125 45" stroke="#8B7355" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M80 120 Q70 105 60 95" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M95 100 Q105 90 115 85" stroke="#8B7355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M50 165 Q38 155 30 148" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M110 75 Q108 60 105 50" stroke="#8B7355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    ${[[62,92],[58,96],[66,96],[60,100],[65,100],
+       [113,83],[117,80],[110,80],[115,87],[109,86],
+       [28,146],[32,142],[26,142],[31,150],[25,149],
+       [104,48],[108,44],[101,44],[107,52],[101,51],
+       [124,43],[128,40],[121,40],[127,47],[121,47],
+       [80,152],[84,148],[76,148],[82,156],[76,155]
+    ].map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="${2.5 + (i%3)*0.5}" fill="${i%2===0?'#F5C2CC':'#FDDDE6'}" opacity="${0.7+0.2*(i%3)}"/>`).join('')}
+    ${[[63,93],[114,82],[29,147],[105,49],[125,44],[81,153]]
+      .map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#D4527A" opacity="0.6"/>`).join('')}
+    <ellipse cx="75" cy="130" rx="6" ry="4" fill="#8BBF7A" opacity="0.5" transform="rotate(-35 75 130)"/>
+    <ellipse cx="88" cy="110" rx="6" ry="4" fill="#7AAF6A" opacity="0.5" transform="rotate(20 88 110)"/>
+    <ellipse cx="44" cy="172" rx="5" ry="3" fill="#8BBF7A" opacity="0.5" transform="rotate(-20 44 172)"/>
+  </svg>`,
+];
+
 // ——————————————————————————————————————————————
-// ENCODE / DECODE (pako + base64url)
+// ENCODE / DECODE
 // ——————————————————————————————————————————————
 function encodeCardData(obj) {
   const json = JSON.stringify(obj);
@@ -788,9 +999,7 @@ function decodeCardData(encoded) {
     const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
     const json = new TextDecoder().decode(pako.inflateRaw(bytes));
     return JSON.parse(json);
-  } catch(e) {
-    return null;
-  }
+  } catch(e) { return null; }
 }
 
 function getMode() {
@@ -813,41 +1022,62 @@ function showToast(msg) {
 }
 
 // ——————————————————————————————————————————————
-// RENDER
+// RENDER (builder postcard = ids without "view" prefix)
 // ——————————————————————————————————————————————
-function renderFront(data) {
-  const front = document.getElementById('postcardFront');
-  const img = IMAGES[data.img] || IMAGES[0];
-  front.style.backgroundImage = `url('${img.url}')`;
+function renderFront(data, prefix = '') {
+  const imgData = IMAGES[data.img] || IMAGES[0];
+  const bgImg = document.getElementById(prefix + 'frontBgImg');
+  bgImg.style.animation = 'none';
+  bgImg.src = imgData.url;
+  bgImg.alt = imgData.label;
+  bgImg.onload = () => { bgImg.style.animation = ''; };
 
-  const txt = document.getElementById('frontText');
+  const txt = document.getElementById(prefix + 'frontText');
   txt.textContent = data.txt || '';
   txt.className = 'front-text ' + (FONTS[data.font] || FONTS[0]);
 }
 
-function renderBack(data) {
-  // Stamp
-  const stampIdx = data.stamp != null ? data.stamp : 0;
-  const frame = document.getElementById('stampFrame');
-  // Insert stamp SVG before the cancel overlay
-  const cancel = frame.querySelector('.stamp-cancel');
+function insertStamp(frameId, stampIdx) {
+  const frame = document.getElementById(frameId);
+  const existing = frame.querySelector('svg:not(.stamp-cancel)');
+  if (existing) existing.remove();
   const tmp = document.createElement('div');
   tmp.innerHTML = STAMPS[stampIdx] || STAMPS[0];
   const stampSvg = tmp.firstElementChild;
-  stampSvg.style.width = '100%';
-  stampSvg.style.height = '100%';
-  frame.insertBefore(stampSvg, cancel);
+  stampSvg.style.cssText = 'width:100%;height:100%;';
+  frame.appendChild(stampSvg);
+}
 
-  // Message lines
+function renderBack(data, prefix = '') {
+  insertStamp(prefix + 'stampFrame', data.stamp != null ? data.stamp : 0);
   const lines = (data.msg || '').split('\n');
   for (let i = 0; i < 5; i++) {
-    const el = document.getElementById('msgLine' + i);
+    const el = document.getElementById(prefix + 'msgLine' + i);
     if (el) el.textContent = lines[i] || '';
   }
-
-  // From
-  const fromEl = document.getElementById('fromDisplay');
+  const fromEl = document.getElementById(prefix + 'fromDisplay');
   if (fromEl) fromEl.textContent = data.from ? '— ' + data.from : '';
+}
+
+// ——————————————————————————————————————————————
+// LIVE PREVIEW — updates on every input change
+// ——————————————————————————————————————————————
+function getLiveData() {
+  const customTxt = document.getElementById('greetingInput').value.trim();
+  return {
+    v: 1,
+    img: selectedImg,
+    txt: customTxt || GREETINGS[selectedGreeting],
+    font: selectedFont,
+    stamp: selectedStamp,
+    msg: document.getElementById('msgInput').value,
+    from: document.getElementById('fromInput').value.trim(),
+  };
+}
+
+function updateLivePreview() {
+  renderFront(getLiveData());
+  renderBack(getLiveData());
 }
 
 // ——————————————————————————————————————————————
@@ -858,23 +1088,49 @@ let selectedGreeting = 0;
 let selectedFont = 0;
 let selectedStamp = 0;
 
+const IMG_CATEGORIES = {
+  flowers: [0, 1, 2, 3, 4],
+  scenic:  [5, 6, 7, 8, 9],
+  cozy:    [10, 11, 12],
+};
+let activeCategory = 'flowers';
+
 function buildImageGrid() {
   const grid = document.getElementById('imageGrid');
-  IMAGES.forEach((img, i) => {
-    const thumb = document.createElement('div');
-    thumb.className = 'img-thumb' + (i === 0 ? ' selected' : '');
-    thumb.innerHTML = `<img src="${img.url}&fit=crop&w=200&h=133" alt="${img.label}" loading="lazy">`;
-    thumb.addEventListener('click', () => {
-      document.querySelectorAll('.img-thumb').forEach(t => t.classList.remove('selected'));
-      thumb.classList.add('selected');
-      selectedImg = i;
+
+  function renderCategory(cat) {
+    grid.innerHTML = '';
+    IMG_CATEGORIES[cat].forEach(i => {
+      const img = IMAGES[i];
+      const thumb = document.createElement('div');
+      thumb.className = 'img-thumb' + (i === selectedImg ? ' selected' : '');
+      thumb.dataset.idx = i;
+      thumb.innerHTML = `<img src="${img.url}&fit=crop&w=200&h=133" alt="${img.label}" loading="lazy">`;
+      thumb.addEventListener('click', () => {
+        document.querySelectorAll('.img-thumb').forEach(t => t.classList.remove('selected'));
+        thumb.classList.add('selected');
+        selectedImg = i;
+        updateLivePreview();
+      });
+      grid.appendChild(thumb);
     });
-    grid.appendChild(thumb);
+  }
+
+  renderCategory(activeCategory);
+
+  document.querySelectorAll('.cat-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('selected'));
+      tab.classList.add('selected');
+      activeCategory = tab.dataset.cat;
+      renderCategory(activeCategory);
+    });
   });
 }
 
 function buildGreetingPills() {
   const row = document.getElementById('greetingPills');
+  const input = document.getElementById('greetingInput');
   GREETINGS.forEach((g, i) => {
     const btn = document.createElement('button');
     btn.className = 'pill' + (i === 0 ? ' selected' : '');
@@ -883,8 +1139,32 @@ function buildGreetingPills() {
       document.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
       btn.classList.add('selected');
       selectedGreeting = i;
+      input.value = '';
+      updateLivePreview();
     });
     row.appendChild(btn);
+  });
+  input.addEventListener('input', () => {
+    if (input.value.trim()) {
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+    }
+    updateLivePreview();
+  });
+}
+
+function buildStampPicker() {
+  const picker = document.getElementById('stampPicker');
+  STAMPS.forEach((stampSvg, i) => {
+    const opt = document.createElement('div');
+    opt.className = 'stamp-option' + (i === 0 ? ' selected' : '');
+    opt.innerHTML = stampSvg;
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.stamp-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedStamp = i;
+      updateLivePreview();
+    });
+    picker.appendChild(opt);
   });
 }
 
@@ -894,64 +1174,96 @@ function buildFontPills() {
       document.querySelectorAll('.font-pill').forEach(p => p.classList.remove('selected'));
       btn.classList.add('selected');
       selectedFont = parseInt(btn.dataset.font);
+      updateLivePreview();
     });
   });
 }
 
 // ——————————————————————————————————————————————
-// GENERATE
+// GENERATE (create shareable URL)
 // ——————————————————————————————————————————————
 function generatePostcard() {
-  const msg = document.getElementById('msgInput').value.trim();
-  const from = document.getElementById('fromInput').value.trim();
-
-  if (!msg && !from) {
+  const data = getLiveData();
+  if (!data.msg && !data.from) {
     showToast('Add a message or your name first');
     return;
   }
-
-  const data = {
-    v: 1,
-    img: selectedImg,
-    txt: GREETINGS[selectedGreeting],
-    font: selectedFont,
-    stamp: selectedStamp,
-    msg: msg,
-    from: from,
-  };
 
   const encoded = encodeCardData(data);
   const url = window.location.pathname + '?d=' + encoded;
   window.history.replaceState({}, '', url);
 
-  renderFront(data);
-  renderBack(data);
+  // Flip to back with dramatic slant effect
+  const postcard = document.querySelector('#postcardWrap .postcard');
+  if (postcard) {
+    postcard.classList.remove('flipped');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        postcard.classList.add('sent');
+      });
+    });
+  }
 
-  document.getElementById('shareUrl').value = window.location.href;
-
-  // Transition builder → postcard
-  const builder = document.getElementById('builderMode');
-  builder.style.transition = 'opacity 0.3s, transform 0.3s';
-  builder.style.opacity = '0';
-  builder.style.transform = 'scale(0.97) translateY(-8px)';
+  updateSharePanel(window.location.href);
+  document.getElementById('sharePanel').classList.add('visible');
   setTimeout(() => {
-    builder.style.display = 'none';
-    showPostcard();
-  }, 300);
+    document.getElementById('sharePanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 600);
 }
 
-function showPostcard() {
-  const scene = document.getElementById('postcardScene');
-  const share = document.getElementById('sharePanel');
-  scene.classList.add('visible');
-  share.classList.add('visible');
+// ——————————————————————————————————————————————
+// SHARE
+// ——————————————————————————————————————————————
+function updateSharePanel(url) {
+  document.getElementById('shareUrl').value = url;
+  const waBtn = document.getElementById('shareWaBtn');
+  waBtn.href = 'https://wa.me/?text=' + encodeURIComponent('I sent you a postcard ✦ ' + url);
 
-  // Flip interaction
-  const postcard = document.getElementById('postcard');
-  const hint = document.getElementById('flipHint');
+  const nativeBtn = document.getElementById('shareNativeBtn');
+  if (navigator.share) {
+    nativeBtn.onclick = () => {
+      navigator.share({ title: 'A postcard for you', url }).catch(() => {});
+    };
+  } else {
+    nativeBtn.innerHTML = nativeBtn.innerHTML.replace('Share', 'Copy link');
+    nativeBtn.onclick = () => {
+      navigator.clipboard.writeText(url).then(() => showToast('Link copied!'));
+    };
+  }
+}
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const url = document.getElementById('shareUrl').value;
+  navigator.clipboard.writeText(url).then(() => showToast('Copied!'));
+});
+
+document.getElementById('editBtn').addEventListener('click', () => {
+  document.getElementById('sharePanel').classList.remove('visible');
+  window.history.replaceState({}, '', window.location.pathname);
+  const postcard = document.querySelector('#postcardWrap .postcard');
+  if (postcard) { postcard.classList.remove('sent', 'flipped'); }
+});
+
+document.getElementById('newBtn').addEventListener('click', () => {
+  window.location.href = window.location.pathname;
+});
+
+// ——————————————————————————————————————————————
+// FLIP
+// ——————————————————————————————————————————————
+function attachFlip(wrapId, postcardId, hintId) {
+  const postcard = document.getElementById(postcardId);
+  const hint = document.getElementById(hintId);
   let hintHidden = false;
-  document.getElementById('postcardWrap').addEventListener('click', () => {
-    postcard.classList.toggle('flipped');
+  document.getElementById(wrapId).addEventListener('click', () => {
+    // if in sent-slant state, toggle between front and sent
+    if (postcard.classList.contains('sent')) {
+      postcard.classList.remove('sent');
+    } else if (postcard.classList.contains('flipped')) {
+      postcard.classList.remove('flipped');
+    } else {
+      postcard.classList.add('flipped');
+    }
     if (!hintHidden) {
       hint.classList.add('hidden');
       hintHidden = true;
@@ -960,55 +1272,37 @@ function showPostcard() {
 }
 
 // ——————————————————————————————————————————————
-// SHARE
+// POPULATE FORM (edit flow)
 // ——————————————————————————————————————————————
-document.getElementById('copyBtn').addEventListener('click', () => {
-  const url = document.getElementById('shareUrl').value;
-  navigator.clipboard.writeText(url).then(() => showToast('Link copied!'));
-});
-
-document.getElementById('editBtn').addEventListener('click', () => {
-  const params = new URLSearchParams(window.location.search);
-  const data = decodeCardData(params.get('d'));
-  if (data) populateForm(data);
-
-  document.getElementById('postcardScene').classList.remove('visible');
-  document.getElementById('sharePanel').classList.remove('visible');
-  window.history.replaceState({}, '', window.location.pathname);
-
-  const builder = document.getElementById('builderMode');
-  builder.style.display = '';
-  builder.style.opacity = '0';
-  builder.style.transform = 'scale(0.97)';
-  requestAnimationFrame(() => {
-    builder.style.transition = 'opacity 0.35s, transform 0.35s';
-    builder.style.opacity = '1';
-    builder.style.transform = '';
-  });
-});
-
-document.getElementById('newBtn').addEventListener('click', () => {
-  window.location.href = window.location.pathname;
-});
-
 function populateForm(data) {
-  // Image
   selectedImg = data.img || 0;
-  document.querySelectorAll('.img-thumb').forEach((t, i) => {
-    t.classList.toggle('selected', i === selectedImg);
-  });
-  // Greeting
+  // Switch to the right category tab and re-render grid
+  for (const [cat, indices] of Object.entries(IMG_CATEGORIES)) {
+    if (indices.includes(selectedImg)) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-tab').forEach(t => t.classList.toggle('selected', t.dataset.cat === cat));
+      break;
+    }
+  }
+  buildImageGrid();
+
   selectedGreeting = GREETINGS.indexOf(data.txt);
-  if (selectedGreeting < 0) selectedGreeting = 0;
-  document.querySelectorAll('.pill').forEach((p, i) => {
-    p.classList.toggle('selected', i === selectedGreeting);
-  });
-  // Font
+  const input = document.getElementById('greetingInput');
+  if (selectedGreeting < 0) {
+    selectedGreeting = 0;
+    input.value = data.txt || '';
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+  } else {
+    input.value = '';
+    document.querySelectorAll('.pill').forEach((p, i) => p.classList.toggle('selected', i === selectedGreeting));
+  }
+
   selectedFont = data.font || 0;
-  document.querySelectorAll('.font-pill').forEach(p => {
-    p.classList.toggle('selected', parseInt(p.dataset.font) === selectedFont);
-  });
-  // Message + from
+  document.querySelectorAll('.font-pill').forEach(p => p.classList.toggle('selected', parseInt(p.dataset.font) === selectedFont));
+
+  selectedStamp = data.stamp != null ? data.stamp : 0;
+  document.querySelectorAll('.stamp-option').forEach((o, i) => o.classList.toggle('selected', i === selectedStamp));
+
   document.getElementById('msgInput').value = data.msg || '';
   document.getElementById('fromInput').value = data.from || '';
 }
@@ -1020,29 +1314,47 @@ function initApp() {
   buildImageGrid();
   buildGreetingPills();
   buildFontPills();
+  buildStampPicker();
 
+  // Live preview on text input
+  document.getElementById('msgInput').addEventListener('input', updateLivePreview);
+  document.getElementById('fromInput').addEventListener('input', updateLivePreview);
   document.getElementById('generateBtn').addEventListener('click', generatePostcard);
 
   const { mode, data } = getMode();
 
   if (mode === 'view') {
-    document.getElementById('builderMode').style.display = 'none';
-    document.querySelector('.brand p').textContent = 'Someone sent you a postcard ✦';
-    renderFront(data);
-    renderBack(data);
-    document.getElementById('shareUrl').value = window.location.href;
-    showPostcard();
-    // Auto-flip hint in view mode after 1.5s
-    setTimeout(() => {
-      const hint = document.getElementById('flipHint');
-      if (hint) hint.textContent = 'Tap to read the message ↻';
-    }, 600);
+    document.getElementById('builderLayout').style.display = 'none';
+    document.getElementById('viewMode').classList.add('visible');
+    document.getElementById('topbarSub').textContent = 'Someone sent you a postcard ✦';
+    document.getElementById('viewCtaLink').href = window.location.pathname;
+
+    renderFront(data, 'view');
+    renderBack(data, 'view');
+    attachFlip('viewPostcardWrap', 'viewPostcard', 'viewFlipHint');
 
   } else if (mode === 'error') {
-    document.getElementById('builderMode').style.display = 'none';
+    document.getElementById('builderLayout').style.display = 'none';
     document.getElementById('errorMode').classList.add('visible');
+
+  } else {
+    // Create mode — render default preview immediately
+    updateLivePreview();
+    attachFlip('postcardWrap', 'postcard', 'flipHint');
+
+    // If returning from share (has ?d= after edit button), populate form
+    const params = new URLSearchParams(window.location.search);
+    const d = params.get('d');
+    if (d) {
+      const savedData = decodeCardData(d);
+      if (savedData) {
+        populateForm(savedData);
+        updateLivePreview();
+        updateSharePanel(window.location.href);
+        document.getElementById('sharePanel').classList.add('visible');
+      }
+    }
   }
-  // else: create mode — builder already visible by default
 }
 
 initApp();
